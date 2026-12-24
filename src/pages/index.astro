@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Home from "../components/Home.astro";
+import { site } from "../config/site";
+const title = "Lazack Organisation | Technology, Software Development & Digital Solutions";
+const description = "Discover Lazack Organisation, a Tanzania-based technology organisation providing software development, payment technology, bulk SMS platforms, digital marketing and business automation solutions.";
+---
+<BaseLayout title={title} description={description} canonical={`${site.url}/`} currentPath="/" home>
+  <Home lang="en" />
+</BaseLayout>

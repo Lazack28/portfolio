@@ -1,0 +1,107 @@
+---
+import { ui } from "../content/ui";
+import { site } from "../config/site";
+import ProductCards from "./ProductCards.astro";
+const { page, slug, lang = "en" } = Astro.props;
+const isSw = lang === "sw";
+const labels = ui[lang];
+const root = isSw ? "/sw/" : "/";
+const founderPhotoReady = !site.founderPhoto.startsWith("TODO_");
+---
+{slug === "products" ? (
+  <>
+    <ProductCards lang={lang} />
+    <section class="engineering-panel">
+      <span class="eyebrow">{labels.engineeringArm}</span>
+      <h2>LazackDevs</h2>
+      <p>{labels.engineeringDescription}</p>
+      <a class="button button-light" href={`${root}services/`}>{labels.exploreServices} <span aria-hidden="true">↗</span></a>
+    </section>
+  </>
+) : page.services ? (
+  <div class="service-grid">
+    {page.services.map(([title, text], i) => <article class="service-card">
+      <span class="icon-tile" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+      <h2>{title}</h2><p>{text}</p>
+      <a class="text-link" href={`${root}contact/?subject=${encodeURIComponent(title)}`}>{labels.discussService} <span aria-hidden="true">↗</span></a>
+    </article>)}
+  </div>
+) : page.reasons ? (
+  <div class="reason-grid">
+    {page.reasons.map(([title, text], i) => <article class="reason-card"><span class="eyebrow">0{i + 1}</span><h2>{title}</h2><p>{text}</p></article>)}
+  </div>
+) : page.projects ? (
+  <>
+    <ProductCards lang={lang} />
+    <p class="content-note">{labels.projectVerificationNote}</p>
+  </>
+) : page.founder ? (
+  <article class="founder-card">
+    {founderPhotoReady
+      ? <img class="founder-photo" src={site.founderPhoto} alt={site.founder} width="300" height="300" loading="lazy" decoding="async" />
+      : <div class="founder-placeholder" role="img" aria-label={labels.founderPhotoAlt}><span>LM</span><small>{labels.founderPhotoPlaceholder}</small></div>}
+    <div><span class="eyebrow">{labels.founderRole}</span>
+      <h2>{site.founder}</h2>
+      <p>{labels.founderDescription}</p>
+    </div>
+  </article>
+) : page.faqs ? (
+  <div class="faq-list">
+    {page.faqs.map(([question, answer]) => <details class="faq-item"><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}
+  </div>
+) : page.contact ? (
+  <div class="contact-grid">
+    <form class="contact-form" id="contact-form" data-lang={lang} data-invalid-form={labels.invalidForm} data-not-sent={labels.notSent} novalidate>
+      <label>{labels.contactName}<input name="name" autocomplete="name" required minlength="2" maxlength="100" /></label>
+      <label>{labels.contactEmail}<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+      <label>{labels.contactPhone}<input name="phone" type="tel" autocomplete="tel" required pattern="^[+]?[0-9\s\(\)\-]{7,24}$" maxlength="24" aria-describedby="phone-help" /><small id="phone-help">{labels.phoneHelp}</small></label>
+      <label>{labels.contactSubject}<input name="subject" required minlength="2" maxlength="120" /></label>
+      <label>{labels.contactMessage}<textarea name="message" rows="5" required minlength="10" maxlength="4000"></textarea></label>
+      <label class="honeypot" aria-hidden="true">{labels.honeypotLabel}<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <button class="button" type="submit">{labels.sendMessage} <span aria-hidden="true">↗</span></button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="form-fallback">{labels.deliveryUnavailable}</p>
+    </form>
+    <aside class="contact-aside">
+      <span class="eyebrow">{labels.otherContact}</span>
+      <h2>{labels.basedInTanzania}</h2>
+      <p>{labels.contactUnavailable}</p>
+      <p>{labels.contactWillAppear}</p>
+      <a class="text-link" href={`${root}privacy/`}>{labels.privacyLink} <span aria-hidden="true">↗</span></a>
+    </aside>
+  </div>
+  <script>
+    const form = document.querySelector<HTMLFormElement>("#contact-form");
+    const status = form?.querySelector<HTMLElement>(".form-status");
+    const subjectParam = new URLSearchParams(window.location.search).get("subject");
+    const subjectInput = form?.querySelector<HTMLInputElement>('[name="subject"]');
+    if (subjectInput && subjectParam && !subjectInput.value) subjectInput.value = subjectParam.slice(0, 120);
+    if (form) {
+      const invalidMessage = form.dataset.invalidForm;
+      const notSentMessage = form.dataset.notSent;
+      if (!invalidMessage || !notSentMessage) throw new Error("Contact form status messages are missing.");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const phone = String(data.get("phone") ?? "").trim();
+        if (!/^[+]?[0-9\s().-]{7,24}$/.test(phone) || (data.get("website") ?? "") !== "") {
+          if (status) status.textContent = invalidMessage;
+          return;
+        }
+        if (status) status.textContent = notSentMessage;
+      });
+    }
+  </script>
+) : (
+  <div class="content-sections">
+    {page.body && <p>{page.body}</p>}
+    {page.sections?.map((section) => <section class="copy-section">
+      <h2>{section.title}</h2>
+      {section.text && <p>{section.text}</p>}
+      {section.items && <ul class="value-list">{section.items.map((item) => <li>{item}</li>)}</ul>}
+      {section.links && <div class="inline-links">{section.links.map(([label, path]) => <a class="text-link" href={`${root}${path.slice(1)}/`}>{label} <span aria-hidden="true">↗</span></a>)}</div>}
+      {section.link && <a class="text-link" href={`${root}${section.link.slice(1)}/`}>{section.linkLabel} <span aria-hidden="true">↗</span></a>}
+    </section>)}
+  </div>
+)}

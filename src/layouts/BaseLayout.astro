@@ -1,0 +1,131 @@
+---
+import { site, products as siteProducts } from "../config/site";
+import { navigation } from "../content/pages";
+import { ui } from "../content/ui";
+import "../styles/global.css";
+
+const {
+  title,
+  description,
+  canonical,
+  lang = "en",
+  currentPath = "/",
+  alternatePath = currentPath,
+  home = false,
+} = Astro.props;
+const isSw = lang === "sw";
+const labels = ui[lang];
+const root = isSw ? "/sw/" : "/";
+const languageUrl = isSw
+  ? (alternatePath === "/" ? "/" : `${alternatePath}/`)
+  : (alternatePath === "/" ? "/sw/" : `/sw${alternatePath}/`);
+const menuLabel = labels.openMenu;
+const contactLabel = labels.contactButton;
+const socialLinks = Object.entries(site.social).filter(([, value]) => !value.startsWith("TODO_"));
+const emailReady = !site.email.startsWith("TODO_");
+const whatsappReady = !site.whatsapp.startsWith("TODO_");
+const logoReady = !site.logo.startsWith("TODO_");
+const footerLinks = labels.footerLinks;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={`${site.url}${alternatePath === "/" ? "/" : `${alternatePath}/`}`} />
+    <link rel="alternate" hreflang="sw" href={`${site.url}/sw${alternatePath === "/" ? "/" : `${alternatePath}/`}`} />
+    <link rel="alternate" hreflang="x-default" href={`${site.url}${alternatePath === "/" ? "/" : `${alternatePath}/`}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}/share.svg`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B1026" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: site.name,
+      url: site.url,
+      description: isSw
+        ? "Shirika la teknolojia nchini Tanzania linalotengeneza bidhaa na suluhisho za kidijitali."
+        : "A technology organisation in Tanzania developing digital products and technology solutions.",
+      location: { "@type": "Place", name: site.location },
+      founder: { "@type": "Person", name: site.founder },
+    })} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{labels.skipToContent}</a>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="brand" href={root} aria-label={`${site.name} ${navigation[lang][0][0]}`}>
+          {logoReady
+            ? <img class="brand-image" src={site.logo} alt={site.name} width="160" height="36" />
+            : <span class="brand-name">{site.name}</span>}
+        </a>
+        <details class="nav-details">
+          <summary class="menu-toggle" aria-controls="primary-nav" aria-label={menuLabel}>
+            <span></span><span></span><span></span>
+          </summary>
+          <nav class="primary-nav" id="primary-nav" aria-label={labels.mainNavigation}>
+            {navigation[lang].map(([label, path]) => {
+              const href = path === "/" ? root : `${root}${path.slice(1)}/`;
+              const active = path === "/" ? home : currentPath === path;
+              return <a href={href} class:list={{ active }} aria-current={active ? "page" : undefined}>{label}</a>;
+            })}
+            <a class="mobile-contact" href={`${root}contact/`}>{contactLabel}</a>
+          </nav>
+        </details>
+        <div class="header-actions">
+          <a class="language-switch" href={languageUrl} lang={isSw ? "en" : "sw"} aria-label={labels.switchLanguage}>{isSw ? "EN" : "SW"}</a>
+          <a class="button button-small header-contact" href={`${root}contact/`}>{contactLabel}<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href={root}>
+            {logoReady
+              ? <img class="brand-image" src={site.logo} alt={site.name} width="160" height="36" />
+              : <span class="brand-name">{site.name}</span>}
+          </a>
+          <p>{labels.footerSummary}</p>
+          <p class="footer-tagline">{labels.footerTagline}</p>
+        </div>
+        <div>
+          <h2>{labels.footerExplore}</h2>
+          <ul class="footer-links">
+            {footerLinks.map(([label, path]) => <li><a href={`${root}${path.slice(1)}/`}>{label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>{labels.footerProducts}</h2>
+          <ul class="footer-links">
+            {siteProducts.map((product) => <li><a href={product.url} target="_blank" rel="noopener noreferrer">{product.name}<span class="sr-only"> ({labels.opensNewTab})</span></a></li>)}
+            <li><a href={`${root}services/`}>{labels.footerServices}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>{labels.footerContact}</h2>
+          <p>{site.location}</p>
+          {emailReady && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+          {whatsappReady && <p><a href={`https://wa.me/${site.whatsapp}`}>WhatsApp</a></p>}
+          {socialLinks.length > 0 && <ul class="footer-links">{socialLinks.map(([name, url]) => <li><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul>}
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <span>© 2026 Lazack Organisation. {labels.footerCopyright}</span>
+        <span>{labels.footerClosing}</span>
+      </div>
+    </footer>
+  </body>
+</html>
