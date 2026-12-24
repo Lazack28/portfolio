@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48">
+  <rect width="48" height="48" rx="10" fill="#0b1026"/>
+  <path d="M13 10h8v28h-8zm15 0h8v28h-8z" fill="#d4af37"/>
+  <text x="58" y="31" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="800" fill="#0b1026">LAZACK</text>
+</svg>
